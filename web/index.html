@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="Vobe - a social app for photos, videos, chat and more.">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Vobe">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <meta name="theme-color" content="#7C3AED">
+
+  <title>Vobe</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <script>
+    // --- PWA "Add to Home Screen" support ---------------------------------
+    // Chrome/Edge/Android fire `beforeinstallprompt` when the app is
+    // installable but not yet installed. We stash the event so Dart code
+    // can trigger it later (from a button, banner, etc.) instead of Chrome's
+    // default mini-infobar, and let the Flutter app know it's available via
+    // a couple of custom window events.
+    window.deferredInstallPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', function (event) {
+      event.preventDefault();
+      window.deferredInstallPrompt = event;
+      window.dispatchEvent(new Event('vobe-install-available'));
+    });
+
+    window.addEventListener('appinstalled', function () {
+      window.deferredInstallPrompt = null;
+      window.dispatchEvent(new Event('vobe-install-completed'));
+    });
+
+    // Triggers the native install prompt. Returns a Promise<string> that
+    // resolves to 'accepted', 'dismissed', or 'unavailable'.
+    window.vobeShowInstallPrompt = async function () {
+      const promptEvent = window.deferredInstallPrompt;
+      if (!promptEvent) return 'unavailable';
+      promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      window.deferredInstallPrompt = null;
+      return choice.outcome;
+    };
+
+    window.vobeIsInstallAvailable = function () {
+      return window.deferredInstallPrompt !== null;
+    };
+
+    // Already running as an installed PWA (standalone) — nothing to prompt.
+    window.vobeIsRunningStandalone = function () {
+      return window.matchMedia('(display-mode: standalone)').matches
+        || window.navigator.standalone === true;
+    };
+  </script>
+</head>
+<body>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
